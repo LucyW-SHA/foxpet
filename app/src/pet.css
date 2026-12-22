@@ -1,0 +1,35 @@
+/* 赤狐桌宠 · 作者 Lucy · MIT */
+
+html, body {
+  margin: 0; padding: 0;
+  width: 100%; height: 100%;
+  background: transparent;
+  overflow: hidden;
+  cursor: default;
+}
+* {
+  box-sizing: border-box;
+  -webkit-user-select: none; user-select: none;
+  -webkit-user-drag: none;
+  -webkit-tap-highlight-color: transparent;
+}
+/* 画布 1152×1048 直接铺满窗口：不依赖 innerWidth / devicePixelRatio，
+   窗口本身按 1152:1048 的比例创建，所以各层等比贴合视口 */
+#root {
+  position: fixed; left: 0; top: 0; right: 0; bottom: 0;
+  will-change: opacity;
+}
+.lay {
+  position: absolute; left: 0; top: 0;
+  width: 100%; height: 100%;
+  transform-origin: 50% 50%;
+}
+.lay img {
+  display: block;
+  width: 100%; height: 100%;
+  pointer-events: none;
+}
+/* 眼内高光：SVG 内切椭圆裁剪，绝不溢出黑眼珠 */
+#L-hl { opacity: 0; transition: opacity .12s linear; }
+#L-hl.on { opacity: .96; }
+#L-hl svg { display: block; width: 100%; height: 100%; }

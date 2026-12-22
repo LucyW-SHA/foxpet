@@ -1,0 +1,139 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>赤狐桌宠 · v1.2 尾巴去脏边 / 闭眼修白毛 / 鼠标眼动</title>
+<style>
+  :root{ --fox:#FF7A18; --line:#E7DDCE; --bg:#F6F1E8; --text:#332E27; --muted:#8B8070; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font:15px/1.75 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1080px;margin:0 auto;padding:44px 26px 80px}
+  .kicker{font-size:12px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
+  h1{font-size:27px;margin:8px 0 6px}
+  .sub{color:var(--muted);font-size:14px}
+  header{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:26px}
+  h2{font-size:18px;margin:36px 0 12px;padding-left:11px;border-left:4px solid var(--fox)}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+  img.shot{width:100%;display:block;border-radius:10px}
+  .cap{font-size:12.5px;color:var(--muted);margin-top:7px;text-align:center}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:11.5px;letter-spacing:.05em;color:var(--muted);font-weight:650;text-transform:uppercase}
+  td code,.mono{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;color:#7A6250}
+  .tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;border:1px solid var(--line)}
+  .tag.ok{background:#EAF6EE;border-color:#BEE3C8;color:#2F6B45}
+  ul{margin:8px 0 0;padding-left:20px;font-size:13.5px;color:#4A4238}
+  ul li{margin:5px 0}
+  a.btn{display:inline-block;background:var(--fox);color:#fff;text-decoration:none;border-radius:9px;
+        padding:9px 16px;font-size:13.5px;font-weight:600}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
+  @media(max-width:820px){.g2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">Desktop Pet · Rig v1.2</div>
+  <h1>尾巴去脏边 · 闭眼修白毛 · 鼠标追踪眼动</h1>
+  <div class="sub">v1 框架与手动控制全部保留，只改这三处</div>
+</header>
+
+<h2>一、尾巴抠图</h2>
+<div class="card" style="padding:0;overflow:hidden">
+  <table>
+    <thead><tr><th style="width:32%">问题</th><th>处理</th></tr></thead>
+    <tbody>
+      <tr><td>白/灰半透明杂边、锯齿</td><td>尾巴 <b>alpha 改为硬边二值</b>（抗锯齿交给渲染器），边界 6px 内一律用内层毛色均值外扩，边缘没有再混进白底像素</td></tr>
+      <tr><td>残留像素</td><td>遮罩做形态学开运算清掉小毛刺与孤点，只保留最大连通块</td></tr>
+      <tr><td>描边与手绘感</td><td>不重绘描边：尾巴沿用原图的黑色外描边，粗细与身体完全一致；只把它并入尾巴层一起运动</td></tr>
+      <tr><td>尾根露缝/切割线</td><td>尾根 18px 范围内由底图补绘的臀部皮毛托底，摆到 ±1.8° 也看不到缝；尾根处没有锚点标签（调试标签默认隐藏，只在点“锚点”按钮时出现）</td></tr>
+      <tr><td>阴影层</td><td>改为纯柔和半透明暗影（alpha ≤ 0.34，26px 高斯），不再被狐狸轮廓硬切，深底/透明底没有亮边</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="g2">
+  <div class="card" style="padding:12px">
+    <img class="shot" src="preview/v12-tailtip-bg.png" alt="尾尖">
+    <div class="cap">尾尖 2.2x：浅底 / 透明 / 深底</div>
+  </div>
+  <div class="card" style="padding:12px">
+    <img class="shot" src="preview/v12-tailroot-bg.png" alt="尾根">
+    <div class="cap">尾根 2.2x：浅底 / 透明 / 深底</div>
+  </div>
+</div>
+
+<h2>二、闭眼层与白毛</h2>
+<div class="card" style="padding:0;overflow:hidden">
+  <table>
+    <thead><tr><th style="width:32%">要求</th><th>处理</th></tr></thead>
+    <tbody>
+      <tr><td>只替换眼睛/眼睑</td><td>核心不透明区只覆盖眼珠 + 黑描边，向外 <b>16px 宽羽化</b>，且渐变只落在橘毛上（奶油白与黑褶处直接截止，不染色）</td></tr>
+      <tr><td>三态白毛必须一致</td><td>实测三态在奶油白区域的差异：<b>均值 0.009，超阈值像素 0 个</b></td></tr>
+      <tr><td>旧白毛边缘/错位</td><td>眼睑不再是平涂块：把眼睛上方的真实毛流用<b>泊松无缝克隆</b>进眼窝，边界色调自动贴合四周毛发；闭眼线重画，旧睁眼黑边被完整覆盖</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="card" style="padding:12px">
+  <img class="shot" src="preview/v13-eye-patch-bg.png" alt="三态">
+  <div class="cap">半闭（上排）/ 闭眼（下排）× 浅底·透明·深底 2.3x：无色差线、无补丁边、无旧黑边残影</div>
+</div>
+<div class="card" style="padding:12px">
+  <img class="shot" src="preview/v12-face-bg.png" alt="闭眼下部三底">
+  <div class="cap">闭眼下脸 2.2x：浅底 / 透明 / 深底</div>
+</div>
+
+<h2>三、鼠标追踪眼动</h2>
+<div class="card" style="padding:0;overflow:hidden">
+  <table>
+    <thead><tr><th style="width:32%">项目</th><th>实现</th></tr></thead>
+    <tbody>
+      <tr><td>高光</td><td>眼内两枚白色竖椭圆：主光 15×20、次光 7×10（画布像素），一上左一下右自然错位</td></tr>
+      <tr><td>注视范围</td><td>偏移限制 ±11/±12px（黑眼内约 15~17%），并用<b>内切椭圆裁剪</b>，任何方向都不溢出眼珠</td></tr>
+      <tr><td>焦点感</td><td>黑眼内再加一层柔和眼神光（径向渐变），中心随视线偏移，与主/次高光同向但错位，避免“白点贴着黑椭圆滑动”</td></tr>
+      <tr><td>跟随手感</td><td>三段阻尼 lerp：主光 ~0.09s、次光 ~0.17s、焦点 ~0.25s；鼠标越远保持最大方向，不抖动</td></tr>
+      <tr><td>隐藏时机</td><td>眨眼瞬间 / 闭眼 / 睡觉 时淡出（0.12s），睁眼后平滑淡入</td></tr>
+      <tr><td>保留</td><td>尾巴、呼吸幅度、整狐轻摆、眼睛四个滑杆，以及待机/睡觉切换、耳朵 duang、帧率切换都不变</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="card" style="padding:12px">
+  <img class="shot" src="preview/v13-gaze.png" alt="四角视线">
+  <div class="cap">鼠标在左上 / 右上 / 左下 / 右下：双高光 + 暗部焦点同向偏移（2.4x）</div>
+</div>
+
+<h2>四、整段待机</h2>
+<div class="g2">
+  <div class="card" style="padding:12px">
+    <img class="shot" src="preview/fox-idle-v11.gif" alt="GIF">
+    <div class="cap">呼吸 + 尾 ±1.8° + 耳朵 duang + 眨眼</div>
+  </div>
+  <div class="card" style="padding:12px">
+    <img class="shot" src="preview/fox-idle-v11-frames.png" alt="分帧">
+    <div class="cap">分帧（最后一格为新的闭眼）</div>
+  </div>
+</div>
+
+<div class="card" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+  <a class="btn" href="fox-rig.html">打开演示页（鼠标移过狐狸，眼睛会跟随）</a>
+  <span style="font-size:13px;color:#8B8070">也可用 <span class="mono">?look=nw|ne|sw|se</span> 固定视线截图</span>
+</div>
+
+<h2>等你确认后再做</h2>
+<div class="card">
+  <ul>
+    <li><span class="tag ok">已完成</span> 尾巴去脏边/去残留、闭眼白毛一致、柔和阴影、鼠标眼动</li>
+    <li><span class="tag ok">已完成</span> 尾尖/尾根/闭眼下脸 三底 2x、四角视线图、待机 GIF</li>
+    <li><span class="tag">待确认</span> 通过后进 <b>P0 桌面窗口集成</b></li>
+  </ul>
+</div>
+
+<footer>v1.2 · 资源：<span class="mono">app/src/assets/</span>（ear-f1…f5 / tail / eye-open|half|closed / shadow）</footer>
+
+</div>
+</body>
+</html>
+

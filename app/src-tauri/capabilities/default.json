@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "赤狐桌宠窗口权限：仅事件监听；光标/窗口几何走 Rust 命令，不开放文件与网络",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}
