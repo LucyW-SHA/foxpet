@@ -8,7 +8,7 @@
 
 ## 下载
 
-[Releases](https://github.com/lucyw4606-collab/foxpet/releases) 里是 v1.1.0，两个文件按需挑一个：
+[Releases](https://github.com/LucyW-SHA/foxpet/releases) 里是 v1.1.0，两个文件按需挑一个：
 
 - `FoxPet_1.1.0_x64-setup.exe`：安装版，装完自动建桌面和开始菜单快捷方式；
 - `foxpet.exe`：单文件绿色版，放到固定目录双击就跑。
@@ -62,7 +62,7 @@ foxpet/
 需要 git、Rust 和 Visual Studio Build Tools（勾「使用 C++ 的桌面开发」）。前两个装完后重开终端，`git --version` 和 `cargo --version` 能出版本号就可以了。
 
 ```powershell
-git clone https://github.com/lucyw4606-collab/foxpet.git
+git clone https://github.com/LucyW-SHA/foxpet.git
 cd foxpet
 cargo build --release --manifest-path app/src-tauri/Cargo.toml
 .\app\src-tauri\target\release\foxpet.exe
