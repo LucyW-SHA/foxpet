@@ -1,0 +1,248 @@
+{
+  "name": "赤狐桌宠视觉资产",
+  "version": "1.0",
+  "status": "LOCKED",
+  "locked_at": "2026-12-21",
+  "note": "视觉 v1.0 已确认锁定：只读，不得覆盖、不得重绘。任何后续改动必须新建 v1.1+ 目录。",
+  "canvas": {
+    "width": 1152,
+    "height": 1048,
+    "pad": 48,
+    "coord_rule": "层坐标 = 原图坐标 + pad(48)；所有层同尺寸可直接 0,0 叠加"
+  },
+  "source": {
+    "reference_image": "docs/reference/fox-sketch.png",
+    "scripts": "assets_v1.0/scripts/rig4.py（图层）+ earframes.py（耳帧）+ duang.py（预览 GIF）",
+    "preview_page": "docs/fox-rig.html（独立预览页，含调试 UI，不进入桌面窗口）"
+  },
+  "pivot": {
+    "tail": [
+      960,
+      548
+    ],
+    "breath": [
+      690,
+      862
+    ],
+    "sway": [
+      620,
+      900
+    ]
+  },
+  "eye": {
+    "center_orig": [
+      365,
+      716
+    ],
+    "center_canvas": [
+      413,
+      764
+    ],
+    "bbox_orig": [
+      330,
+      677,
+      71,
+      78
+    ],
+    "clip_ellipse_canvas": {
+      "cx": 413,
+      "cy": 764,
+      "rx": 23,
+      "ry": 30,
+      "rotate": 12
+    },
+    "highlight_base_canvas": {
+      "big": [
+        406,
+        756
+      ],
+      "small": [
+        421,
+        776
+      ]
+    },
+    "highlight": {
+      "sheen": {
+        "rx": 26,
+        "ry": 33,
+        "opacity_max": 0.16
+      },
+      "range": {
+        "x": 11,
+        "y": 12
+      },
+      "damp": {
+        "big": 11.0,
+        "small": 6.0,
+        "sheen": 4.0
+      },
+      "far_radius": 320,
+      "big_size": [
+        15,
+        20
+      ],
+      "small_size": [
+        7,
+        10
+      ],
+      "big_opacity": 0.95,
+      "small_opacity": 0.8
+    }
+  },
+  "animation": {
+    "breath": {
+      "amp": 0.012,
+      "range": [
+        0.0,
+        0.02
+      ],
+      "pivot": "breath",
+      "hz": 1.35
+    },
+    "sway": {
+      "amp_deg": 0.4,
+      "range": [
+        0.0,
+        1.0
+      ],
+      "pivot": "sway",
+      "hz": 1.0
+    },
+    "tail": {
+      "amp_deg": 1.8,
+      "range": [
+        -1.8,
+        1.8
+      ],
+      "pivot": "tail",
+      "hz": 0.9
+    },
+    "ear_duang": {
+      "frames": [
+        "ear-f1.png",
+        "ear-f2.png",
+        "ear-f3.png",
+        "ear-f4.png",
+        "ear-f5.png"
+      ],
+      "key_times": [
+        0,
+        0.12,
+        0.24,
+        0.36,
+        0.5,
+        0.66
+      ],
+      "bounce": [
+        0,
+        -0.01,
+        0.006,
+        -0.003,
+        0.0015,
+        0
+      ],
+      "trigger_click": true,
+      "random_sec": [
+        15,
+        30
+      ],
+      "disabled_when_sleep": true
+    },
+    "blink": {
+      "seq": [
+        "open",
+        "half",
+        "closed",
+        "half",
+        "open"
+      ],
+      "step_sec": 0.06,
+      "random_sec": [
+        3,
+        7.5
+      ]
+    },
+    "sleep": {
+      "fps": 8,
+      "eyes": "closed",
+      "duang": false,
+      "breath_amp_scale": 0.5,
+      "sway_scale": 0.25,
+      "tail_amp_deg": 0.4
+    },
+    "shadow": {
+      "opacity_base": 0.95,
+      "breath_link": 1.2
+    }
+  },
+  "runtime": {
+    "default_scale": 0.75,
+    "base_height_px": 180,
+    "scales": [
+      0.5,
+      0.75,
+      1.0,
+      1.25,
+      1.5
+    ],
+    "fps": [
+      15,
+      30
+    ],
+    "quiet": {
+      "opacity_floor": 0.4,
+      "fps": 15,
+      "breath_scale": 0.35,
+      "sway_scale": 0.15,
+      "tail_scale": 0.15,
+      "duang": false,
+      "gaze": false
+    }
+  },
+  "files": {
+    "ear-f1.png": {
+      "sha256_16": "6ae61eb81f6ddb0d",
+      "bytes": 720288
+    },
+    "ear-f2.png": {
+      "sha256_16": "67de1cd813244289",
+      "bytes": 705647
+    },
+    "ear-f3.png": {
+      "sha256_16": "96d772cf15368911",
+      "bytes": 735244
+    },
+    "ear-f4.png": {
+      "sha256_16": "79dc47e87782e70c",
+      "bytes": 718626
+    },
+    "ear-f5.png": {
+      "sha256_16": "6ae61eb81f6ddb0d",
+      "bytes": 720288
+    },
+    "eye-closed.png": {
+      "sha256_16": "02776ee355c5e8d3",
+      "bytes": 22907
+    },
+    "eye-half.png": {
+      "sha256_16": "18bc0c5417b1b67f",
+      "bytes": 23910
+    },
+    "eye-open.png": {
+      "sha256_16": "760cc106deb8cf78",
+      "bytes": 24923
+    },
+    "fox.png": {
+      "sha256_16": "6ae61eb81f6ddb0d",
+      "bytes": 720288
+    },
+    "shadow.png": {
+      "sha256_16": "c54ed7d645b1f021",
+      "bytes": 23702
+    },
+    "tail.png": {
+      "sha256_16": "8ae749473ceae0c7",
+      "bytes": 29901
+    }
+  }
+}

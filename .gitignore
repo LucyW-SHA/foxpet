@@ -1,0 +1,20 @@
+# Rust / Tauri
+app/src-tauri/target/
+app/src-tauri/gen/
+**/*.rs.bk
+
+# Node
+node_modules/
+.npm/
+
+# 开发期中间产物
+work_render/
+.screenshots/
+
+# 系统
+Thumbs.db
+desktop.ini
+*.log
+
+# 本地设置（绝不入库）
+settings.json

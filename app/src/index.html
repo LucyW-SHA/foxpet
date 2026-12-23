@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Lucy">
+<title>赤狐桌宠</title>
+<link rel="stylesheet" href="pet.css">
+</head>
+<body>
+<!-- 桌面宠物窗口：只有狐狸，无任何调试 UI / 滑块 / 锚点标签 -->
+<div id="root">
+  <div class="lay" id="L-shadow"><img src="assets/shadow.png" alt=""></div>
+  <div class="lay" id="L-breath">
+    <div class="lay" id="L-sway">
+      <div class="lay" id="L-fox"><img id="earImg" src="assets/ear-f1.png" alt=""></div>
+      <div class="lay" id="L-tail"><img src="assets/tail.png" alt=""></div>
+      <div class="lay" id="L-eye"><img id="eyeImg" src="assets/eye-open.png" alt=""></div>
+      <div class="lay" id="L-hl">
+        <svg viewBox="0 0 1152 1048" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <clipPath id="eyeClip">
+              <ellipse cx="413" cy="764" rx="23" ry="30" transform="rotate(12 413 764)"/>
+            </clipPath>
+            <radialGradient id="sheenG" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.16"/>
+              <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0.05"/>
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <g clip-path="url(#eyeClip)">
+            <ellipse id="hlSheen" cx="413" cy="764" rx="26" ry="33" fill="url(#sheenG)"/>
+            <ellipse id="hlBig" cx="406" cy="756" rx="7.4" ry="10.2" fill="#FFFFFF" opacity="0.95"/>
+            <ellipse id="hlSmall" cx="421" cy="776" rx="3.7" ry="5.0" fill="#FFFFFF" opacity="0.8"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="pet.js"></script>
+</body>
+</html>

@@ -1,0 +1,372 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>赤狐桌宠 · 尾巴去残影 + 耳朵 duang（v1.1）</title>
+<style>
+  :root{ --fox:#FF7A18; --line:#E4DACB; --bg:#F3EEE5; --text:#2E2A24; --muted:#8A7F71; }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--text);display:flex;flex-direction:column;
+       font:14px/1.7 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  header{display:flex;align-items:center;gap:10px;padding:12px 20px;border-bottom:1px solid var(--line);
+         background:#FFFDF9;flex:0 0 auto;flex-wrap:wrap}
+  header h1{font-size:15.5px;margin:0;font-weight:650}
+  header .ver{font-size:11.5px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:1px 9px}
+  .grow{flex:1}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--text);border-radius:9px;
+       padding:5px 11px;font-size:12.5px;cursor:pointer;transition:.15s}
+  .btn:hover{border-color:#C9B79E;background:#FFFBF3}
+  .btn.on{background:var(--fox);border-color:var(--fox);color:#fff}
+  .seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .seg button{border:0;background:#fff;padding:5px 10px;font-size:12px;cursor:pointer;color:var(--muted)}
+  .seg button.on{background:#FFF1E3;color:#A15A20;font-weight:600}
+  main{flex:1;display:flex;min-height:0}
+  .stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;
+         background:#F7F2E9;transition:background .25s;cursor:pointer}
+  .stage.dark{background:#221F26}
+  .stage.chk{background:repeating-conic-gradient(#EDEDED 0 25%,#FFF 0 50%) 0 0/26px 26px}
+  .foxwrap{position:relative;width:1152px;height:1048px;flex:0 0 auto}
+  .lay{position:absolute;left:0;top:0;width:1152px;height:1048px}
+  .lay img{display:block;width:100%;height:100%;-webkit-user-select:none;user-select:none;pointer-events:none}
+  .piv{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;
+       border:1.4px solid #FF5A00;background:rgba(255,90,0,.18);opacity:0;transition:.3s;pointer-events:none;z-index:20}
+  /* 眼内高光：SVG 内切椭圆裁剪，保证不跑出黑眼珠 */
+  #L-hl{ opacity:0; transition:opacity .12s linear; z-index:6 }
+  #L-hl.on{ opacity:.96 }
+  #L-hl svg{display:block;width:100%;height:100%}
+  .piv b{position:absolute;left:15px;top:-5px;font-size:11px;font-weight:600;color:#B33C00;
+       background:rgba(255,250,240,.94);border:1px solid #F0CBAA;border-radius:5px;padding:0 5px;white-space:nowrap}
+  body.pivon .piv{opacity:1}
+  aside{flex:0 0 302px;border-left:1px solid var(--line);background:#fff;padding:16px 18px 22px;overflow:auto}
+  aside h2{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+           margin:0 0 10px;font-weight:650}
+  .row{margin-bottom:12px}
+  .row .lbl{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:3px}
+  .row .val{color:var(--fox);font-variant-numeric:tabular-nums;font-weight:600;font-size:12px}
+  input[type=range]{-webkit-appearance:none;width:100%;height:18px;background:transparent;cursor:pointer;display:block}
+  input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:#EEE3D4}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;
+      background:var(--fox);border:2px solid #fff;box-shadow:0 1px 3px rgba(160,80,20,.35);margin-top:-5px}
+  .hint{font-size:12px;color:var(--muted);line-height:1.7;margin:0}
+  .divline{height:1px;background:var(--line);margin:14px 0}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{text-align:left;padding:5px 3px;border-bottom:1px solid #F2EADD}
+  th{color:var(--muted);font-weight:600;font-size:10.5px}
+  td code{font-family:ui-monospace,Consolas,monospace;color:#7A6250;font-size:10.5px}
+  footer{flex:0 0 auto;padding:7px 20px;border-top:1px solid var(--line);background:#FFFDF9;
+         font-size:11px;color:var(--muted);display:flex;gap:18px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>赤狐桌宠 · 尾巴去残影 + 耳朵 duang</h1>
+  <span class="ver">v1.1</span>
+  <span class="grow"></span>
+  <button class="btn on" id="mIdle">待机</button>
+  <button class="btn" id="mSleep">睡觉</button>
+  <button class="btn" id="bDuang">耳朵 duang</button>
+  <button class="btn" id="bPiv">锚点</button>
+  <button class="btn" id="bBg">背景：亮</button>
+  <span style="font-size:11.5px;color:#8A7F71">帧率</span>
+  <div class="seg" id="segFps">
+    <button data-fps="15">15</button><button data-fps="30" class="on">30</button><button data-fps="60">60</button>
+  </div>
+</header>
+
+<main>
+  <div class="stage" id="stage">
+    <div class="foxwrap" id="foxwrap">
+      <div class="lay" id="L-shadow"><img src="../app/src/assets/shadow.png" alt=""></div>
+      <div class="lay" id="L-breath">
+        <div class="lay" id="L-sway">
+          <div class="lay" id="L-fox"><img id="earImg" src="../app/src/assets/ear-f1.png" alt=""></div>
+          <div class="lay" id="L-tail"><img src="../app/src/assets/tail.png" alt=""></div>
+          <div class="lay" id="L-eye"><img id="eyeImg" src="../app/src/assets/eye-open.png" alt=""></div>
+          <div class="lay" id="L-hl">
+            <svg viewBox="0 0 1152 1048" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <clipPath id="eyeClip">
+                  <ellipse cx="413" cy="764" rx="23" ry="30" transform="rotate(12 413 764)"/>
+                </clipPath>
+                <radialGradient id="sheenG" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.16"/>
+                  <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0.05"/>
+                  <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <g clip-path="url(#eyeClip)">
+                <ellipse id="hlSheen" cx="413" cy="764" rx="26" ry="33" fill="url(#sheenG)"/>
+                <ellipse id="hlBig" cx="406" cy="756" rx="7.4" ry="10.2" fill="#FFFFFF" opacity="0.95"/>
+                <ellipse id="hlSmall" cx="421" cy="776" rx="3.7" ry="5.0" fill="#FFFFFF" opacity="0.8"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="piv" id="P-tail"><b>尾根锚点</b></div>
+      <div class="piv" id="P-breath"><b>呼吸锚点（身体底部）</b></div>
+    </div>
+  </div>
+
+  <aside>
+    <h2>手动控制</h2>
+    <div class="row"><div class="lbl"><b>尾巴</b><span class="val" id="vTail">0.0°</span></div>
+      <input type="range" id="sTail" min="-2" max="2" step="0.1" value="0"></div>
+    <div class="row"><div class="lbl"><b>呼吸幅度</b><span class="val" id="vBr">1.2%</span></div>
+      <input type="range" id="sBr" min="0" max="2" step="0.1" value="1.2"></div>
+    <div class="row"><div class="lbl"><b>整狐轻摆</b><span class="val" id="vSw">0.40°</span></div>
+      <input type="range" id="sSw" min="0" max="1" step="0.05" value="0.4"></div>
+    <div class="row"><div class="lbl"><b>眼睛</b><span class="val" id="vEye">睁</span></div>
+      <input type="range" id="sEye" min="0" max="2" step="1" value="0"></div>
+
+    <div class="divline"></div>
+    <h2>分层</h2>
+    <table>
+      <tr><th>层</th><th>锚点</th><th>动作</th></tr>
+      <tr><td>shadow</td><td><code>600,905</code></td><td>随呼吸微淡</td></tr>
+      <tr><td>fox / 耳帧</td><td><code>690,862</code></td><td>呼吸 1~2% + 轻摆 ≤1°</td></tr>
+      <tr><td>tail</td><td><code>960,548</code></td><td>±1.8°（≤2°）</td></tr>
+      <tr><td>eye</td><td>—</td><td>睁 / 半闭 / 闭</td></tr>
+      <tr><td>耳朵</td><td>—</td><td>5 帧关键帧（duang）</td></tr>
+    </table>
+    <div class="divline"></div>
+    <p class="hint">
+      点一下狐狸会 <b>duang</b> 一下；待机时每 15~30 秒随机一次，睡觉不触发。<br>
+      耳朵是 5 张预生成关键帧（正常 → 下压 → 回弹过冲 → 余震 → 回正），
+      每帧耳根都与头顶毛流连续，不做实时网格拉伸。<br>
+      尾巴只绕尾根 ±1.8°，底图已彻底擦掉原尾巴并补好臀部皮毛。
+    </p>
+  </aside>
+</main>
+
+<footer>
+  <span>画布 1152 × 1048</span>
+  <span>层：shadow / ear-f1…f5 / tail / eye</span>
+  <span>静止姿态与原图一致</span>
+</footer>
+
+<script>
+(function(){
+  var PAD = 48;
+  var A = { tail:[960,548], breath:[690,862], sway:[620,900] };
+  function ox(a){ return (a[0]+PAD)+'px '+(a[1]+PAD)+'px'; }
+
+  var L = {
+    shadow: document.getElementById('L-shadow'),
+    breath: document.getElementById('L-breath'),
+    sway:   document.getElementById('L-sway'),
+    fox:    document.getElementById('L-fox'),
+    tail:   document.getElementById('L-tail'),
+    eye:    document.getElementById('L-eye')
+  };
+  L.tail.style.transformOrigin = ox(A.tail);
+  L.breath.style.transformOrigin = ox(A.breath);
+  L.sway.style.transformOrigin = ox(A.sway);
+  document.getElementById('P-tail').style.cssText += 'left:'+(A.tail[0]+PAD)+'px;top:'+(A.tail[1]+PAD)+'px';
+  document.getElementById('P-breath').style.cssText += 'left:'+(A.breath[0]+PAD)+'px;top:'+(A.breath[1]+PAD)+'px';
+
+  var EYES = ['../app/src/assets/eye-open.png','../app/src/assets/eye-half.png','../app/src/assets/eye-closed.png'];
+  var earImg = document.getElementById('earImg');
+  var eyeImg = document.getElementById('eyeImg');
+  var EARS = ['../app/src/assets/ear-f1.png','../app/src/assets/ear-f2.png','../app/src/assets/ear-f3.png','../app/src/assets/ear-f4.png','../app/src/assets/ear-f5.png'];
+  EYES.concat(EARS).forEach(function(s){ var i = new Image(); i.src = s; });
+  function setEye(k){ eyeImg.src = EYES[k]; }
+
+  var manual = { tail:0, br:1.2, sw:0.4, eye:0 };
+  var s = { tail:document.getElementById('sTail'), br:document.getElementById('sBr'),
+            sw:document.getElementById('sSw'), eye:document.getElementById('sEye') };
+  var out = { tail:document.getElementById('vTail'), br:document.getElementById('vBr'),
+              sw:document.getElementById('vSw'), eye:document.getElementById('vEye') };
+  s.tail.oninput = function(){ manual.tail = parseFloat(this.value); };
+  s.br.oninput = function(){ manual.br = parseFloat(this.value); out.br.textContent = manual.br.toFixed(1)+'%'; };
+  s.sw.oninput = function(){ manual.sw = parseFloat(this.value); out.sw.textContent = manual.sw.toFixed(2)+'°'; };
+  s.eye.oninput = function(){ manual.eye = parseInt(this.value,10); out.eye.textContent = ['睁','半闭','闭'][manual.eye]; };
+
+  (function(){
+    var q = new URLSearchParams(location.search);
+    if (q.get('sleep')==='1') setTimeout(function(){ document.getElementById('mSleep').click(); }, 60);
+    if (q.get('duang')==='1') setTimeout(function(){ trigger(); }, 200);
+    if (q.get('piv')==='1') setTimeout(function(){ document.getElementById('bPiv').click(); }, 60);
+  })();
+
+  var mode = 'idle', fps = 30, acc = 0, t = 0, eyeState = 0;
+  function setMode(m){
+    mode = m;
+    document.getElementById('mIdle').classList.toggle('on', m==='idle');
+    document.getElementById('mSleep').classList.toggle('on', m==='sleep');
+    if (m==='sleep'){ setEye(2); eyeState=2; out.eye.textContent='闭'; s.eye.value=2; manual.eye=2; }
+    else { eyeState=0; setEye(0); out.eye.textContent='睁'; s.eye.value=0; manual.eye=0; blinkT=-1; nextBlink=2+Math.random()*3; }
+  }
+  document.getElementById('mIdle').onclick = function(){ setMode('idle'); };
+  document.getElementById('mSleep').onclick = function(){ setMode('sleep'); };
+
+  var segFps = document.getElementById('segFps');
+  Array.prototype.forEach.call(segFps.querySelectorAll('button'), function(b){
+    b.onclick = function(){
+      Array.prototype.forEach.call(segFps.querySelectorAll('button'), function(x){ x.classList.remove('on'); });
+      b.classList.add('on'); fps = parseInt(b.dataset.fps, 10);
+    };
+  });
+  var bgIdx = 0, bgs = ['', 'dark', 'chk'], bgName = ['亮','暗','棋盘'];
+  document.getElementById('bBg').onclick = function(e){
+    e.stopPropagation();
+    bgIdx = (bgIdx+1)%3;
+    document.getElementById('stage').className = 'stage ' + bgs[bgIdx];
+    this.textContent = '背景：' + bgName[bgIdx];
+  };
+  var pivOn = false;
+  document.getElementById('bPiv').onclick = function(e){
+    e.stopPropagation();
+    pivOn = !pivOn; document.body.classList.toggle('pivon', pivOn); this.classList.toggle('on', pivOn);
+  };
+
+  // ---- 耳朵 duang：5 帧关键帧 + 整狐 1% 反向回弹 ----
+  var DT = [0, 0.12, 0.24, 0.36, 0.50, 0.66];   // 每帧结束时间(s)
+  var BOUNCE = [0, -0.010, 0.006, -0.003, 0.0015, 0];
+  var duangT = -1, duangIdx = 0;
+  function trigger(){
+    if (mode === 'sleep') return;
+    if (duangT >= 0) return;
+    duangT = 0; duangIdx = 0;
+  }
+  document.getElementById('bDuang').onclick = function(e){ e.stopPropagation(); trigger(); };
+  document.getElementById('stage').onclick = function(){ trigger(); };
+
+  var nextDuang = 15 + Math.random()*15;
+  var nextBlink = 2 + Math.random()*3, blinkT = -1;
+
+  // ---- 眼神追踪：限定注视范围 + 双高光/焦点不同阻尼 ----
+  var hl = document.getElementById('L-hl');
+  var hlBig = document.getElementById('hlBig');
+  var hlSmall = document.getElementById('hlSmall');
+  var hlSheen = document.getElementById('hlSheen');
+  var EYE_C = { x: 365 + PAD, y: 716 + PAD };
+  var HL_RANGE = { x: 11, y: 12 };          // 黑眼内约 ±15~17%
+  var BIG0 = { x: 406, y: 756 }, SMALL0 = { x: 421, y: 776 };
+  var hx = 0, hy = 0, txo = 0, tyo = 0, hlOn = false;
+  var sB = { x: 0, y: 0 }, sS = { x: 0, y: 0 }, sH = { x: 0, y: 0 };
+  function pointerMove(e){
+    var r = document.getElementById('foxwrap').getBoundingClientRect();
+    var cx = r.left + r.width * (EYE_C.x / 1152);
+    var cy = r.top + r.height * (EYE_C.y / 1048);
+    var dx = e.clientX - cx, dy = e.clientY - cy;
+    var d = Math.sqrt(dx*dx + dy*dy) || 1;
+    var k = Math.min(1, d / 320);           // 远处保持最大注视方向
+    txo = (dx / d) * HL_RANGE.x * k;
+    tyo = (dy / d) * HL_RANGE.y * k;
+  }
+  window.addEventListener('mousemove', pointerMove);
+  (function(){
+    var q = new URLSearchParams(location.search).get('look');
+    if (!q) return;
+    var v = { ne:[1,-1], nw:[-1,-1], se:[1,1], sw:[-1,1], n:[0,-1], s:[0,1] }[q];
+    if (!v) return;
+    txo = v[0] * HL_RANGE.x; tyo = v[1] * HL_RANGE.y;
+    sB = { x: txo, y: tyo }; sS = { x: txo, y: tyo }; sH = { x: txo, y: tyo };
+  })();
+  function lp(cur, tgt, k){ return cur + (tgt - cur) * k; }
+  function updateHL(dt, visible){
+    if (visible !== hlOn){ hlOn = visible; hl.classList.toggle('on', visible); }
+    // 主光最快、次光更慢、暗部焦点最慢：产生错位与延迟
+    sB.x = lp(sB.x, txo, Math.min(1, dt * 11)); sB.y = lp(sB.y, tyo, Math.min(1, dt * 11));
+    sS.x = lp(sS.x, txo * 1.08, Math.min(1, dt * 6)); sS.y = lp(sS.y, tyo * 1.08, Math.min(1, dt * 6));
+    sH.x = lp(sH.x, txo * 0.75, Math.min(1, dt * 4)); sH.y = lp(sH.y, tyo * 0.75, Math.min(1, dt * 4));
+    hlBig.setAttribute('cx', (BIG0.x + sB.x).toFixed(2));
+    hlBig.setAttribute('cy', (BIG0.y + sB.y).toFixed(2));
+    hlSmall.setAttribute('cx', (SMALL0.x + sS.x).toFixed(2));
+    hlSmall.setAttribute('cy', (SMALL0.y + sS.y).toFixed(2));
+    hlSheen.setAttribute('cx', (EYE_C.x + sH.x).toFixed(2));
+    hlSheen.setAttribute('cy', (EYE_C.y + sH.y).toFixed(2));
+  }
+
+  function apply(dtReal){
+    var effFps = mode === 'sleep' ? 8 : fps;
+    acc += dtReal;
+    var step = 1/effFps;
+    if (acc < step) return;
+    acc = acc % step;
+    t += step;
+
+    var brAmp = manual.br / 100;
+    var br, tail, sw, bounce = 0;
+    if (mode === 'idle'){
+      br   = brAmp * (0.55 + 0.45*Math.sin(t*1.35));
+      tail = 1.8 * Math.sin(t*0.9);
+      sw   = manual.sw * Math.sin(t + 0.6);
+    } else {
+      br   = brAmp * 0.5 * (0.55 + 0.45*Math.sin(t*0.5));
+      tail = 0.4 * Math.sin(t*0.28);
+      sw   = manual.sw * 0.25 * Math.sin(t*0.3);
+    }
+
+    // duang 推进
+    if (duangT >= 0){
+      duangT += step;
+      var k = 0;
+      while (k < DT.length - 1 && duangT >= DT[k + 1]) k++;
+      if (k !== duangIdx){
+        duangIdx = k;
+        earImg.src = EARS[Math.min(4, k)];
+      }
+      bounce = BOUNCE[Math.min(BOUNCE.length - 1, k)];
+      if (duangT >= DT[DT.length - 1]){
+        duangT = -1; duangIdx = 0; earImg.src = EARS[0]; bounce = 0; nextDuang = 15 + Math.random()*15;
+      }
+    } else if (mode === 'idle'){
+      nextDuang -= step;
+      if (nextDuang <= 0) trigger();
+    }
+
+    L.breath.style.transform = 'scaleY(' + ((1 + br) * (1 + bounce)).toFixed(5) + ')';
+    L.sway.style.transform   = 'rotate(' + sw.toFixed(3) + 'deg)';
+    L.tail.style.transform   = 'rotate(' + (tail + manual.tail).toFixed(3) + 'deg)';
+    L.shadow.style.opacity   = (0.95 - br*1.2).toFixed(3);
+
+    // 眨眼
+    var manualEye = manual.eye !== 0 || mode === 'sleep';
+    if (!manualEye){
+      if (blinkT < 0){
+        nextBlink -= step;
+        if (nextBlink <= 0) blinkT = 0;
+      } else {
+        blinkT += step;
+        var want = blinkT < 0.06 ? 1 : (blinkT < 0.13 ? 2 : (blinkT < 0.2 ? 1 : 0));
+        if (want !== eyeState){ eyeState = want; setEye(want); out.eye.textContent = ['睁','半闭','闭'][want]; }
+        if (blinkT >= 0.26){
+          blinkT = -1; nextBlink = 3 + Math.random()*4.5;
+          if (eyeState !== 0){ eyeState = 0; setEye(0); out.eye.textContent='睁'; }
+        }
+      }
+    } else if (mode !== 'sleep' && eyeState !== manual.eye){
+      eyeState = manual.eye; setEye(eyeState);
+    }
+
+    out.tail.textContent = (tail + manual.tail).toFixed(1) + '°';
+    out.sw.textContent = sw.toFixed(2) + '°';
+
+    // 高光：仅睁眼时显示
+    updateHL(step, eyeState === 0 && mode !== 'sleep');
+  }
+
+  var prev = performance.now();
+  function loop(now){
+    var dt = Math.min(0.1, (now - prev)/1000); prev = now;
+    apply(dt);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  function fit(){
+    var st = document.getElementById('stage');
+    var k = Math.min((st.clientWidth-16)/1152, (st.clientHeight-16)/1048, 1);
+    document.getElementById('foxwrap').style.transform = 'scale(' + k.toFixed(4) + ')';
+  }
+  addEventListener('resize', fit); fit();
+})();
+</script>
+</body>
+</html>
+
